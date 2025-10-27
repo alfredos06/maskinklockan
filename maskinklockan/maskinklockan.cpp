@@ -1,16 +1,6 @@
 #include <stdio.h>
 #include "pico/stdlib.h"
 
-/*
-const enum class SR0Pins {
-    SERIAL_PIN = 22,
-    SR0_OUTPUT_ENABLE_PIN = 21,
-    SR0_RCLK_PIN = 20,
-    SR0_SRCLK_PIN = 19,
-    SR0_SRCLEAR_PIN = 18
-};
-*/
-
 struct ShiftRegisterPins {
     uint SRDATA_PIN;
     uint OUTPUT_ENABLE_PIN;
@@ -40,16 +30,13 @@ int sevSegNum[10][8] = {
     ,{0,0,1,0,1,0,0,0} // 1 Done  
     ,{0,1,0,1,1,1,1,0} // 2 Done
     ,{0,1,1,1,0,0,1,0} // 3 Done
-    ,{0,1,1,0,0,1,1,0} // 4
-    ,{0,0,1,1,0,1,1,0} // 5
-    ,{0,0,1,1,1,0,1,0} // 6
-    ,{0,1,1,0,0,0,0,0} // 7
-    ,{0,1,1,1,1,1,1,0} // 8
-    ,{0,1,1,1,0,1,1,0} // 9
+    ,{0,1,1,0,1,0,0,1} // 4 Done
+    ,{0,1,1,1,0,0,1,1} // 5 Done
+    ,{0,1,1,1,0,1,1,1} // 6 Done
+    ,{0,0,1,0,1,0,1,0} // 7 Done
+    ,{0,1,1,1,1,1,1,1} // 8 Done
+    ,{0,1,1,1,1,0,1,1} // 9 Done
 };
-
-
-const uint Data[8] = {0,1,1,1,1,1,1,1};
 
 void WriteDataToSR(ShiftRegisterPins &SR, int data[10][8], int number) {
 
@@ -90,11 +77,16 @@ int main()
 
     InitShiftRegister(SR0);
 
-    //gpio_put(SRCLEAR_PIN, 1);
+    gpio_put(SR0.SRCLEAR_PIN, 1);
 
-    WriteDataToSR(SR0, sevSegNum, 1);
+    for (int i = 0; i < 9; i++) {
+        WriteDataToSR(SR0, sevSegNum, i);
+        sleep_ms(500);
+    }
 
-    //gpio_put(OUTPUT_ENABLE_PIN, 0);
+    //WriteDataToSR(SR0, sevSegNum, 1);
+
+    gpio_put(SR0.OUTPUT_ENABLE_PIN, 0);
 
     while (true) {
         gpio_put(LED_PIN, 1);
